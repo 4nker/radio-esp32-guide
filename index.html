@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADIO ESP32 guide</title>
+<meta name="description" content="How to set up and use the RADIO ESP32 internet radio.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23ff5a36'/><g fill='%23ffffff'><rect x='6' y='13' width='3' height='6' rx='1.5'/><rect x='11' y='9' width='3' height='14' rx='1.5'/><rect x='16' y='5' width='3' height='22' rx='1.5'/><rect x='21' y='10' width='3' height='12' rx='1.5'/></g></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ff5a36;--card:#fff;--ink:#111;--mute:#5c5c5c;--soft:#ffe1d8;--edge:#c2381b;--acc:#c93210}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;font-weight:700;text-underline-offset:3px;overflow-wrap:anywhere}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+p,ul,ol,dl,h1,h2,h3,pre{margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 60px;display:grid;gap:26px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;padding-top:16px}
+h1{font-size:clamp(38px,9vw,60px);line-height:1;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{background:var(--card);border:2px solid var(--ink);border-radius:99px;padding:8px 14px;font-size:14px;text-decoration:none;box-shadow:0 3px 0 var(--edge)}
+nav a:hover{background:var(--soft)}
+.card{background:var(--card);border-radius:24px;padding:clamp(20px,5vw,36px);box-shadow:0 10px 0 var(--edge);display:grid;gap:18px}
+.k{font-size:14px;font-weight:700;color:var(--acc)}
+h2{font-size:clamp(28px,6vw,38px);line-height:1.05;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+h3{font-size:19px;font-weight:800;margin-top:8px}
+.small{font-size:14px;font-weight:600}
+.steps{list-style:none;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;counter-increment:s}
+.steps li:before{content:counter(s);width:32px;height:32px;border:2px solid var(--ink);border-radius:9px;background:var(--bg);display:grid;place-items:center;font-weight:800;font-size:15px}
+.steps li>div{padding-top:2px}
+ul{padding-left:22px;display:grid;gap:8px}
+.url{background:var(--bg);border:2px solid var(--ink);border-radius:18px;padding:16px 18px;display:grid;gap:2px;box-shadow:0 5px 0 var(--edge)}
+.url a{font-size:clamp(20px,5.6vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.note{background:var(--soft);border-radius:12px;padding:12px 16px;font-size:16px}
+.map{display:block;width:100%;max-width:560px;margin:0 auto;height:auto}
+.map text{font-family:Figtree,system-ui,sans-serif;fill:#111}
+.map .lt{font-size:18px;font-weight:800}
+.map .ls{font-size:14.5px;font-weight:600}
+.map .side{font-size:13px;font-weight:800;letter-spacing:.06em}
+dl{display:grid;gap:4px}
+dt{font-weight:800}
+dd{margin:0 0 8px}
+details{border:2px solid var(--ink);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700}
+details p{margin-top:8px}
+#help{gap:12px}
+code{font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+:not(pre)>code{background:var(--soft);border-radius:5px;padding:1px 5px}
+pre{background:var(--ink);color:#fff;border-radius:12px;padding:16px;overflow-x:auto}
+pre code{overflow-wrap:normal}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#111"/><g fill="#ff5a36"><rect x="6" y="13" width="3" height="6" rx="1.5"/><rect x="11" y="9" width="3" height="14" rx="1.5"/><rect x="16" y="5" width="3" height="22" rx="1.5"/><rect x="21" y="10" width="3" height="12" rx="1.5"/></g></svg>RADIO ESP32</header>
+<h1>How to use your radio</h1>
+<nav aria-label="Sections"><a href="#start">Get started</a><a href="#stations">Stations</a><a href="#controls">Controls</a><a href="#wifi">WiFi and reset</a><a href="#help">Help</a><a href="#eq">Equaliser</a><a href="#dev">Developers</a></nav>
+<main style="display:grid;gap:26px">
+<section class="card" id="start"><div><div class="k">Start here</div><h2>Get it playing</h2></div><ol class="steps"><li><div><b>Plug in the USB-C cable.</b> The socket is at the back. A USB-C phone charger will power it.</div></li><li><div><b>Open the WiFi settings on your phone.</b> Join the network called <b>RadioSetup</b>. It has no password.</div></li><li><div><b>Wait for the setup page to open.</b> If it does not open, go to <a href="http://192.168.4.1">http://192.168.4.1</a> in your browser.</div></li><li><div><b>Press Configure WiFi.</b> Choose your home WiFi, type its password and press <b>Save</b>.</div></li><li><div><b>Put your phone back on your home WiFi.</b> The radio joins it too.</div></li><li><div><b>Open the radio’s web page.</b> The address is below. Your phone must be on the same WiFi as the radio.</div></li></ol><div class="url"><span class="small">The radio’s web page</span><a href="http://radio-esp32.local">http://radio-esp32.local</a></div><p class="note">The radio needs 2.4 GHz WiFi. It cannot use 5 GHz.</p></section><section class="card" id="stations"><div><div class="k">Next</div><h2>Choose your stations</h2></div><ol class="steps"><li><div><b>Find a station.</b> The <b>Stations</b> list shows popular UK stations. Pick a genre, or type a name and press <b>Filter</b>.</div></li><li><div><b>Press ADD.</b> The station joins your playlist. The first one you add starts playing.</div></li><li><div><b>Add up to 8 stations.</b> Drag the dotted handle to change the order. Press the bin to remove one.</div></li></ol><p class="note">Changes save by themselves. The radio plays the top station each time you switch it on.</p></section><section class="card" id="controls"><div><div class="k">On the radio</div><h2>Four touch controls</h2></div><svg class="map" viewBox="0 0 400 576" role="img" aria-labelledby="mt md">
+<title id="mt">The radio seen from above</title><desc id="md">The USB-C plug is at the back. Back left is previous station. Back right is next station. Front left is volume down. Front right is volume up.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#111"/></marker></defs>
+<rect x="51.2" y="186.6" width="297.5" height="278.8" rx="27.2" fill="#c2381b"/>
+<rect x="164.6" y="158.6" width="28" height="26" rx="5" fill="#111"/>
+<rect x="51.2" y="178.6" width="297.5" height="278.8" rx="27.2" fill="#f0c99b" stroke="#111" stroke-width="3"/>
+<g fill="#111"><circle cx="294.7" cy="200.6" r="3.2"/><circle cx="279.4" cy="200.6" r="3.2"/><circle cx="264.1" cy="200.6" r="3.2"/><circle cx="248.8" cy="200.6" r="3.2"/><circle cx="233.5" cy="200.6" r="3.2"/><circle cx="218.2" cy="200.6" r="3.2"/><circle cx="202.9" cy="200.6" r="3.2"/><circle cx="187.6" cy="200.6" r="3.2"/><circle cx="172.3" cy="200.6" r="3.2"/><circle cx="157.0" cy="200.6" r="3.2"/><circle cx="141.7" cy="200.6" r="3.2"/><circle cx="126.4" cy="200.6" r="3.2"/><circle cx="295.7" cy="208.5" r="3.2"/><circle cx="281.0" cy="212.5" r="3.2"/><circle cx="266.2" cy="216.4" r="3.2"/><circle cx="251.4" cy="220.4" r="3.2"/><circle cx="236.6" cy="224.4" r="3.2"/><circle cx="221.8" cy="228.3" r="3.2"/><circle cx="207.1" cy="232.3" r="3.2"/><circle cx="298.8" cy="215.9" r="3.2"/><circle cx="285.5" cy="223.5" r="3.2"/><circle cx="272.3" cy="231.2" r="3.2"/><circle cx="259.0" cy="238.8" r="3.2"/><circle cx="245.8" cy="246.5" r="3.2"/><circle cx="232.5" cy="254.1" r="3.2"/><circle cx="219.3" cy="261.8" r="3.2"/><circle cx="206.0" cy="269.4" r="3.2"/><circle cx="192.8" cy="277.1" r="3.2"/><circle cx="179.5" cy="284.7" r="3.2"/><circle cx="166.3" cy="292.4" r="3.2"/><circle cx="153.0" cy="300.0" r="3.2"/><circle cx="139.8" cy="307.7" r="3.2"/><circle cx="126.5" cy="315.3" r="3.2"/><circle cx="113.3" cy="323.0" r="3.2"/><circle cx="303.7" cy="222.2" r="3.2"/><circle cx="292.8" cy="233.1" r="3.2"/><circle cx="282.0" cy="243.9" r="3.2"/><circle cx="271.2" cy="254.7" r="3.2"/><circle cx="260.4" cy="265.5" r="3.2"/><circle cx="249.6" cy="276.3" r="3.2"/><circle cx="238.7" cy="287.1" r="3.2"/><circle cx="227.9" cy="298.0" r="3.2"/><circle cx="217.1" cy="308.8" r="3.2"/><circle cx="310.0" cy="227.1" r="3.2"/><circle cx="302.3" cy="240.3" r="3.2"/><circle cx="294.7" cy="253.6" r="3.2"/><circle cx="287.0" cy="266.8" r="3.2"/><circle cx="279.4" cy="280.1" r="3.2"/><circle cx="271.7" cy="293.3" r="3.2"/><circle cx="264.1" cy="306.6" r="3.2"/><circle cx="256.4" cy="319.8" r="3.2"/><circle cx="317.4" cy="230.2" r="3.2"/><circle cx="313.4" cy="244.9" r="3.2"/><circle cx="309.5" cy="259.7" r="3.2"/><circle cx="305.5" cy="274.5" r="3.2"/><circle cx="301.5" cy="289.3" r="3.2"/><circle cx="297.6" cy="304.0" r="3.2"/><circle cx="293.6" cy="318.8" r="3.2"/><circle cx="289.7" cy="333.6" r="3.2"/><circle cx="285.7" cy="348.4" r="3.2"/><circle cx="281.7" cy="363.2" r="3.2"/><circle cx="277.8" cy="377.9" r="3.2"/><circle cx="273.8" cy="392.7" r="3.2"/><circle cx="269.9" cy="407.5" r="3.2"/><circle cx="325.3" cy="231.2" r="3.2"/><circle cx="325.3" cy="246.5" r="3.2"/><circle cx="325.3" cy="261.8" r="3.2"/><circle cx="325.3" cy="277.1" r="3.2"/><circle cx="325.3" cy="292.4" r="3.2"/></g>
+<g fill="#ff5a36" stroke="#111" stroke-width="3"><circle cx="74.7" cy="435.4" r="13"/><circle cx="74.7" cy="200.6" r="13"/><circle cx="325.3" cy="435.4" r="13"/><circle cx="325.3" cy="200.6" r="13"/></g>
+<text x="125.2" y="358.8" text-anchor="middle" class="side">TOP VIEW</text>
+<text x="200" y="443.4" text-anchor="middle" class="side">FRONT</text>
+<g fill="none" stroke="#111" stroke-width="3" marker-end="url(#ah)"><path d="M178.6 60V154.6"/><path d="M74.7 134V183.6"/><path d="M325.3 134V183.6"/><path d="M74.7 500V452.4"/><path d="M325.3 500V452.4"/></g>
+<text x="178.6" y="30" text-anchor="middle" class="lt">USB-C power</text><text x="178.6" y="48" text-anchor="middle" class="ls">Plug the cable in here</text>
+<text x="8" y="100" text-anchor="start" class="lt">Previous station</text><text x="8" y="118" text-anchor="start" class="ls">Tap</text>
+<text x="392" y="100" text-anchor="end" class="lt">Next station</text><text x="392" y="118" text-anchor="end" class="ls">Tap</text>
+<text x="8" y="520" text-anchor="start" class="lt">Volume down</text><text x="8" y="538" text-anchor="start" class="ls">Tap: quieter</text><text x="8" y="556" text-anchor="start" class="ls">Hold 1 second: mute</text>
+<text x="392" y="520" text-anchor="end" class="lt">Volume up</text><text x="392" y="538" text-anchor="end" class="ls">Tap: louder</text><text x="392" y="556" text-anchor="end" class="ls">Hold 1 second: mute</text>
+</svg><p>Touch the metal discs with a finger. There is nothing to press down.</p><ul><li>Volume has 10 steps. The radio remembers it.</li><li>Hold either volume disc for 1 second to mute. Hold it again to bring the sound back.</li><li>After the last station, <b>Next station</b> goes back to the first.</li></ul></section><section class="card" id="wifi"><div><div class="k">Later on</div><h2>Change the WiFi or start again</h2></div><h3>New WiFi or a new house</h3><p>Plug the radio in where it cannot reach the old WiFi. <b>RadioSetup</b> appears again. Then follow <a href="#start">Get it playing</a> from step 2. Your stations are kept.</p><h3>Factory reset</h3><ol class="steps"><li><div><b>Have the radio switched on and connected to WiFi.</b></div></li><li><div><b>Hold both back discs for 10 seconds.</b> These are previous station and next station. Do not touch the front discs.</div></li><li><div><b>Let go when RadioSetup appears</b> in your phone’s WiFi list.</div></li></ol><p class="note">A factory reset erases the WiFi password, stations, volume and equaliser settings.</p></section><section class="card" id="help"><div><div class="k">Help</div><h2>If something goes wrong</h2></div><details><summary>The web page will not open</summary><p>Check that your phone is on the same WiFi as the radio. Type the whole address, including <b>http://</b>. If it still fails, find the radio in your router’s list of devices and open its IP address instead.</p></details><details><summary>I cannot see RadioSetup</summary><p>The radio has probably joined a WiFi network it already knows. Try the web page first. To make it forget that network, do a <a href="#wifi">factory reset</a>.</p></details><details><summary>It stopped after a power cut</summary><p>The radio may have started before your router. Wait until the WiFi is working, then unplug the radio and plug it in again.</p></details><details><summary>There is no sound</summary><p>Hold a volume disc for 1 second, in case it is muted. Then tap <b>Volume up</b>.</p></details><details><summary>It changed station by itself</summary><p>If a station sends no sound for 5 seconds, the radio moves to the next one.</p></details><details><summary>A station has gone from my playlist</summary><p>The radio removes a station that fails 3 times in 10 minutes. You can add it again from the web page.</p></details><details><summary>The discs do not respond properly</summary><p>Take your hands off the radio. Unplug it and plug it in again. It measures the discs each time it starts.</p></details></section><section class="card" id="eq"><div><div class="k">Fine tuning</div><h2>Equaliser</h2></div><p>The equaliser changes the tone of the sound. Open <a href="http://radio-esp32.local">http://radio-esp32.local</a> and press the cog at the top.</p><ol class="steps"><li><div><b>Choose a band.</b> There are five, from <b>Low</b> to <b>High</b>.</div></li><li><div><b>Drag its numbered dot.</b> Up makes that part of the sound louder. Down makes it quieter. Left and right choose which part.</div></li><li><div><b>Or use the sliders.</b> You will hear each change after a moment.</div></li></ol><dl><dt>Frequency</dt><dd>Which part of the sound to change. Low numbers are bass. High numbers are treble.</dd><dt>Gain</dt><dd>How much louder or quieter, up to 12 dB each way.</dd><dt>Width (Q)</dt><dd>How much of the sound around that point changes. A higher number changes a narrower part.</dd></dl><h3>Good first changes</h3><ul><li>Voices are hard to hear: raise <b>High mid</b> by 3 dB.</li><li>The speaker buzzes on bass: lower <b>Low</b> by 6 dB.</li><li>The sound is harsh: lower <b>High</b> by 3 dB.</li></ul><p class="note">Raising a band lowers the overall volume a little. This prevents distortion. Press <b>Flat</b> to undo everything.</p></section><section class="card" id="dev"><div><div class="k">For developers</div><h2>Flash new firmware</h2></div><p>The board is an ESP32-S3-N8R2 with 8 MB of flash. You need the project source or a built <code>.bin</code> file.</p><h3>Build</h3><p>Install <code>arduino-cli</code>, ESP32 Arduino core 4.0.0, WiFiManager 2.0.17 and ESP32-audioI2S 4.0.1. Run this in the project folder:</p><pre><code>arduino-cli compile \
+  --fqbn esp32:esp32:esp32s3:FlashSize=8M,PSRAM=enabled,CDCOnBoot=cdc,PartitionScheme=default_8MB \
+  --output-dir build radio</code></pre><p>The file to upload over WiFi is <code>build/radio.ino.bin</code>. Do not use the <code>merged</code> or <code>bootloader</code> files.</p><h3>Flash over WiFi</h3><ol class="steps"><li><div><b>Open RadioSetup.</b> Switch your router off and restart the radio. This keeps the settings. A factory reset also works, but erases them.</div></li><li><div><b>Join RadioSetup</b> on a computer.</div></li><li><div><b>Open <a href="http://192.168.4.1/update">http://192.168.4.1/update</a></b> in a normal browser. The setup menu has no button for this page.</div></li><li><div><b>Choose the .bin file and press Update.</b> Keep the radio plugged in.</div></li><li><div><b>Wait for “Update successful”.</b> The radio restarts. Switch the router back on, then restart the radio again.</div></li></ol><h3>Flash over USB</h3><p>The socket at the back only supplies power. Open the case and use the USB socket on the ESP32 board. Unplug the back cable first.</p><pre><code>arduino-cli compile --upload -p PORT \
+  --fqbn esp32:esp32:esp32s3:FlashSize=8M,PSRAM=enabled,CDCOnBoot=cdc,PartitionScheme=default_8MB \
+  radio</code></pre><p>Replace <code>PORT</code> with the board’s port. <code>arduino-cli board list</code> shows it. If the upload does not start, hold <b>BOOT</b>, tap <b>RST</b>, then try again.</p><h3>Erase everything over USB</h3><pre><code>esptool --port PORT erase-flash</code></pre><p>This also erases the firmware. Flash it again over USB afterwards.</p></section>
+</main>
+</div>
+</body>
+</html>
